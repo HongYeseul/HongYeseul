@@ -1,0 +1,41 @@
+name: Generate contribution snake
+
+on:
+  schedule:
+    - cron: '23 21 * * *' # 06:23 KST daily
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/contribution-snake.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: contribution-snake
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Generate SVG and GIF
+        uses: Platane/snk@d8f6715049803e982ee5ff501b6b9b7d5deeb09b # v3
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          github_token: ${{ github.token }}
+          outputs: |
+            dist/github-contribution-grid-snake.svg
+            dist/github-contribution-grid-snake.gif
+      - name: Publish generated images
+        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
+        with:
+          github_token: ${{ github.token }}
+          publish_branch: output
+          publish_dir: dist
+          user_name: github-actions[bot]
+          user_email: '41898282+github-actions[bot]@users.noreply.github.com'
+          allow_empty_commit: false
+          full_commit_message: 'chore: update contribution snake images'
